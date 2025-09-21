@@ -1,0 +1,59 @@
+🔹 Normal HTTPS Web Server
+
+Purpose: Serve content (HTML, APIs, JSON, etc.) to clients like browsers, apps, or other servers.
+
+Architecture: Request–response model (client sends request, server responds).
+
+Flexibility: Each web server defines its own API endpoints (/users, /orders, /search), data models, and auth methods.
+
+Discovery: No built-in way for clients to “discover” what the server can do; you need API docs.
+
+Example:
+
+GET /products → returns product list
+
+POST /checkout → completes order
+
+🔹 MCP (Model Context Protocol) Server
+
+Purpose: Provide standardized access to tools/data specifically for AI agents and LLMs.
+
+Architecture:
+
+Still HTTP/WebSocket underneath, but protocol-driven with a fixed contract.
+
+Agents don’t have to hardcode endpoints; instead they “ask” the MCP server:
+
+What tools do you support?
+
+What schemas/inputs do they need?
+
+Flexibility: Less “free-form API design”, more “plug into the protocol”.
+
+Discovery: Tools are self-describing → an MCP server tells agents what functions exist, what parameters they take, and what outputs they return (like OpenAPI but specialized for agents).
+
+Security: Explicit permissions → agents only call tools they’re allowed to.
+
+Example (vs above):
+
+Instead of exposing /products, an MCP server might expose a “search_products” tool, described in schema form.
+
+An agent asks: list available tools → gets ["calculator", "summarizer", "search_products"].
+
+🔹 Key Differences Side by Side
+Feature	Normal HTTPS Server	MCP Server
+Protocol	HTTP(S) request/response	Uses HTTP/WebSocket but enforces MCP schema/flow
+API Design	Arbitrary (developer-defined endpoints)	Standardized tools with schemas
+Discovery	Needs external docs (Swagger/OpenAPI)	Self-describing tool list + schema
+Target Client	Browsers, apps, other services	AI agents, LLMs, orchestration layers
+Focus	General-purpose content/APIs	Standardized tool orchestration for AI workflows
+Example Call	GET /weather?city=Paris	invoke_tool(tool="get_weather", input={city:"Paris"})
+
+🔹 Analogy
+
+A normal HTTPS server is like a restaurant kitchen: you need to know the exact menu and how to order.
+
+An MCP server is like a buffet with labeled dishes: the agent can walk in, look at the labels (tool schemas), and pick what it wants without needing a separate manual.
+
+👉 So in short:
+An MCP server is still a web server under the hood, but with a standardized contract specifically designed for AI agent tool use — discovery, schemas, and orchestration come built in.
